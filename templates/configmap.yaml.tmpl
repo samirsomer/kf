@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Name }}
+  namespace: {{ .Namespace }}
+  labels:
+    app: {{ .Name }}
+{{- range $k := labelKeys .ExtraLabels }}
+    {{ $k }}: {{ index $.ExtraLabels $k | quote }}
+{{- end }}
+data:
+{{- if .EnvVars }}
+{{- range .EnvVars }}
+  {{ .Name }}: {{ .Value | quote }}
+{{- end }}
+{{- else }}
+  key: value
+{{- end }}

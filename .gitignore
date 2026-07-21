@@ -1,0 +1,9 @@
+# build artifacts
+/kf
+/kf.exe
+/dist/
+
+# OS/editor cruft
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ .Name }}
+{{- if .ExtraLabels }}
+  labels:
+{{- range $k := labelKeys .ExtraLabels }}
+    {{ $k }}: {{ index $.ExtraLabels $k | quote }}
+{{- end }}
+{{- end }}

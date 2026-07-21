@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: vet
+        run: go vet ./...
+
+      - name: build
+        run: go build ./...
+
+      - name: test
+        run: go test ./...
+
+      # Cheap cross-platform sanity check without needing runners on
+      # every OS — just confirm it still cross-compiles cleanly.
+      - name: cross-compile check
+        run: |
+          GOOS=linux   GOARCH=amd64 go build -o /dev/null .
+          GOOS=linux   GOARCH=arm64 go build -o /dev/null .
+          GOOS=darwin  GOARCH=amd64 go build -o /dev/null .
+          GOOS=darwin  GOARCH=arm64 go build -o /dev/null .
+          GOOS=windows GOARCH=amd64 go build -o /dev/null .

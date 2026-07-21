@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Name }}
+  namespace: {{ .Namespace }}
+  labels:
+    app: {{ .Name }}
+{{- range $k := labelKeys .ExtraLabels }}
+    {{ $k }}: {{ index $.ExtraLabels $k | quote }}
+{{- end }}
+spec:
+  rules:
+    - host: {{ .Name }}.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Name }}
+                port:
+                  number: {{ .Port }}

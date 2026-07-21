@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Name }}
+  namespace: {{ .Namespace }}
+  labels:
+    app: {{ .Name }}
+{{- range $k := labelKeys .ExtraLabels }}
+    {{ $k }}: {{ index $.ExtraLabels $k | quote }}
+{{- end }}
+spec:
+  selector:
+    app: {{ .Name }}
+  ports:
+    - port: {{ .Port }}
+      targetPort: {{ .TargetPort }}
+      protocol: TCP
+  type: ClusterIP

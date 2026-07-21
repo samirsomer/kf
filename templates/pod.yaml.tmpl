@@ -1,0 +1,55 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ .Name }}
+  namespace: {{ .Namespace }}
+  labels:
+    app: {{ .Name }}
+{{- range $k := labelKeys .ExtraLabels }}
+    {{ $k }}: {{ index $.ExtraLabels $k | quote }}
+{{- end }}
+spec:
+  containers:
+    - name: {{ .Name }}
+      image: {{ .Image }}
+      ports:
+        - containerPort: {{ .Port }}
+{{- if .EnvVars }}
+      env:
+{{- range .EnvVars }}
+        - name: {{ .Name }}
+          value: {{ .Value | quote }}
+{{- end }}
+{{- end }}
+{{- if eq .ConfigMapMode "env" }}
+      envFrom:
+        - configMapRef:
+            name: {{ .ConfigMapName }}
+{{- end }}
+{{- if eq .ConfigMapMode "volume" }}
+      volumeMounts:
+        - name: {{ .ConfigMapName }}
+          mountPath: {{ .ConfigMapMountPath }}
+{{- end }}
+{{- if .LivenessPath }}
+      livenessProbe:
+        httpGet:
+          path: {{ .LivenessPath }}
+          port: {{ .Port }}
+        initialDelaySeconds: 5
+        periodSeconds: 10
+{{- end }}
+{{- if .ReadinessPath }}
+      readinessProbe:
+        httpGet:
+          path: {{ .ReadinessPath }}
+          port: {{ .Port }}
+        initialDelaySeconds: 5
+        periodSeconds: 10
+{{- end }}
+{{- if eq .ConfigMapMode "volume" }}
+  volumes:
+    - name: {{ .ConfigMapName }}
+      configMap:
+        name: {{ .ConfigMapName }}
+{{- end }}

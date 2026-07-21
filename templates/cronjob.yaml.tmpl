@@ -1,0 +1,43 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .Name }}
+  namespace: {{ .Namespace }}
+  labels:
+    app: {{ .Name }}
+{{- range $k := labelKeys .ExtraLabels }}
+    {{ $k }}: {{ index $.ExtraLabels $k | quote }}
+{{- end }}
+spec:
+  schedule: "*/5 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: {{ .Name }}
+              image: {{ .Image }}
+{{- if .EnvVars }}
+              env:
+{{- range .EnvVars }}
+                - name: {{ .Name }}
+                  value: {{ .Value | quote }}
+{{- end }}
+{{- end }}
+{{- if eq .ConfigMapMode "env" }}
+              envFrom:
+                - configMapRef:
+                    name: {{ .ConfigMapName }}
+{{- end }}
+{{- if eq .ConfigMapMode "volume" }}
+              volumeMounts:
+                - name: {{ .ConfigMapName }}
+                  mountPath: {{ .ConfigMapMountPath }}
+{{- end }}
+          restartPolicy: OnFailure
+{{- if eq .ConfigMapMode "volume" }}
+          volumes:
+            - name: {{ .ConfigMapName }}
+              configMap:
+                name: {{ .ConfigMapName }}
+{{- end }}
